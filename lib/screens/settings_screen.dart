@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:permission_handler/permission_handler.dart';
 import '../providers/auth_provider.dart';
 import '../theme/app_theme.dart';
 import '../utils/constants.dart';
@@ -65,6 +66,28 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ScaffoldMessenger.of(context).showSnackBar(
               const SnackBar(content: Text('Notifikasi uji coba akan muncul dalam 5 detik... (Tutup aplikasi untuk melihat notif bar)')),
             );
+          }),
+          _tile(Icons.battery_charging_full, 'Izinkan Jalan di Latar Belakang', () async {
+            if (await Permission.ignoreBatteryOptimizations.isGranted) {
+              if (context.mounted) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text('Aplikasi sudah diizinkan berjalan di latar belakang!')),
+                );
+              }
+            } else {
+              final status = await Permission.ignoreBatteryOptimizations.request();
+              if (context.mounted) {
+                if (status.isGranted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('Berhasil! Notifikasi akan lebih stabil sekarang.')),
+                  );
+                } else {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('Izin ditolak. Notifikasi mungkin tidak muncul jika aplikasi dihapus dari riwayat.')),
+                  );
+                }
+              }
+            }
           }),
           const SizedBox(height: 24),
 
